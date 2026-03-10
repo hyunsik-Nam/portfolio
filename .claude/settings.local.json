@@ -15,7 +15,12 @@
       "mcp__atlassian__getJiraIssueTypeMetaWithFields",
       "mcp__atlassian__createJiraIssue",
       "Bash(git init:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(npx create-next-app@latest /c/git_repository/threeD-temp --typescript --app --eslint --src-dir --no-tailwind --import-alias \"@/*\" --use-npm 2>&1)",
+      "Bash(npx create-next-app@latest /c/git_repository/threed-temp --typescript --app --eslint --src-dir --no-tailwind --import-alias \"@/*\" --use-npm 2>&1)",
+      "Bash(npx create-next-app@latest /c/git_repository/threed-temp --typescript --app --eslint --src-dir --no-tailwind --import-alias \"@/*\" --use-npm --no-turbopack)",
+      "Bash(# Copy all Next.js project files \\(excluding .git and node_modules\\)\ncp -r /c/git_repository/threed-temp/src /c/git_repository/threeD/\ncp -r /c/git_repository/threed-temp/public /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/package.json /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/package-lock.json /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/tsconfig.json /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/next.config.ts /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/eslint.config.mjs /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/next-env.d.ts /c/git_repository/threeD/\n# Merge .gitignore - append Next.js specific entries\ncat /c/git_repository/threed-temp/.gitignore >> /c/git_repository/threeD/.gitignore\necho \"Files copied successfully\")",
+      "Bash(npm run:*)"
     ]
   }
 }

@@ -2,7 +2,7 @@
 
 /**
  * 책꽂이 3D 컴포넌트
- * 4단 선반에 색색의 책들이 꽂혀있는 모습
+ * 우드톤 4단 선반에 책들이 꽂혀있는 모습
  */
 
 interface BookshelfProps {
@@ -16,9 +16,9 @@ const SHELF_THICKNESS = 0.03;
 const SHELF_COUNT = 4;
 
 const BOOK_COLORS = [
-  "#8b2252", "#2255aa", "#228844", "#aa6622",
-  "#6633aa", "#aa2233", "#336688", "#885533",
-  "#445599", "#994455", "#337755", "#775533",
+  "#8b7355", "#b9893b", "#504538", "#967856",
+  "#6b5d4f", "#a88548", "#7a6845", "#c4956a",
+  "#5c4a3a", "#8b6f47", "#6d5a48", "#9e8468",
 ];
 
 function Books({ shelfY }: { shelfY: number }) {
@@ -49,37 +49,37 @@ function Books({ shelfY }: { shelfY: number }) {
 }
 
 export default function Bookshelf({ position = [0, 0, 0] }: BookshelfProps) {
-  const shelfColor = "#4a3728";
-  const shelfSpacing = SHELF_HEIGHT / SHELF_COUNT;
+  const shelfColor = "#504538";
+  const backColor = "#3a2f25";
 
   return (
     <group position={position}>
       {/* 좌측 패널 */}
       <mesh position={[-SHELF_WIDTH / 2, SHELF_HEIGHT / 2, 0]} castShadow>
         <boxGeometry args={[SHELF_THICKNESS, SHELF_HEIGHT, SHELF_DEPTH]} />
-        <meshStandardMaterial color={shelfColor} roughness={0.7} />
+        <meshStandardMaterial color={shelfColor} roughness={0.6} />
       </mesh>
 
       {/* 우측 패널 */}
       <mesh position={[SHELF_WIDTH / 2, SHELF_HEIGHT / 2, 0]} castShadow>
         <boxGeometry args={[SHELF_THICKNESS, SHELF_HEIGHT, SHELF_DEPTH]} />
-        <meshStandardMaterial color={shelfColor} roughness={0.7} />
+        <meshStandardMaterial color={shelfColor} roughness={0.6} />
       </mesh>
 
       {/* 뒷판 */}
       <mesh position={[0, SHELF_HEIGHT / 2, -SHELF_DEPTH / 2 + 0.01]}>
         <boxGeometry args={[SHELF_WIDTH, SHELF_HEIGHT, 0.02]} />
-        <meshStandardMaterial color="#3a2a1e" roughness={0.9} />
+        <meshStandardMaterial color={backColor} roughness={0.9} />
       </mesh>
 
       {/* 선반 + 책 */}
       {Array.from({ length: SHELF_COUNT + 1 }).map((_, i) => {
-        const y = i * shelfSpacing;
+        const y = i * (SHELF_HEIGHT / SHELF_COUNT);
         return (
           <group key={i}>
             <mesh position={[0, y, 0]} receiveShadow>
               <boxGeometry args={[SHELF_WIDTH, SHELF_THICKNESS, SHELF_DEPTH]} />
-              <meshStandardMaterial color={shelfColor} roughness={0.7} />
+              <meshStandardMaterial color={shelfColor} roughness={0.6} />
             </mesh>
             {i < SHELF_COUNT && <Books shelfY={y} />}
           </group>

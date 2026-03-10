@@ -32,15 +32,19 @@ export const useScreenStore = create<ScreenStore>((set) => ({
   transitionDirection: "forward",
   viewMode: "room",
   navigateTo: (screen, projectId) =>
-    set((state) => ({
-      previousScreen: state.currentScreen,
-      currentScreen: screen,
-      selectedProjectId: projectId ?? null,
-      screenHistory: [...state.screenHistory, state.currentScreen],
-      isTransitioning: true,
-      transitionDirection: "forward",
-      viewMode: MONITOR_SCREENS.includes(screen) ? "monitor" : "room",
-    })),
+    set((state) => {
+      const nextViewMode = MONITOR_SCREENS.includes(screen) ? "monitor" : "room";
+      const isCameraMoving = nextViewMode !== state.viewMode;
+      return {
+        previousScreen: state.currentScreen,
+        currentScreen: screen,
+        selectedProjectId: projectId ?? null,
+        screenHistory: [...state.screenHistory, state.currentScreen],
+        isTransitioning: isCameraMoving,
+        transitionDirection: "forward",
+        viewMode: nextViewMode,
+      };
+    }),
   goBack: () =>
     set((state) => {
       const history = [...state.screenHistory];
@@ -49,9 +53,9 @@ export const useScreenStore = create<ScreenStore>((set) => ({
         previousScreen: state.currentScreen,
         currentScreen: previousScreen,
         screenHistory: history,
-        isTransitioning: true,
+        isTransitioning: false,
         transitionDirection: "back",
-        viewMode: previousScreen === "home" ? "room" : "monitor",
+        // viewMode 유지 — 방 복귀는 BackToRoomButton에서만 처리
       };
     }),
   setTransitioning: (value) => set({ isTransitioning: value }),

@@ -20,7 +20,19 @@
       "Bash(npx create-next-app@latest /c/git_repository/threed-temp --typescript --app --eslint --src-dir --no-tailwind --import-alias \"@/*\" --use-npm 2>&1)",
       "Bash(npx create-next-app@latest /c/git_repository/threed-temp --typescript --app --eslint --src-dir --no-tailwind --import-alias \"@/*\" --use-npm --no-turbopack)",
       "Bash(# Copy all Next.js project files \\(excluding .git and node_modules\\)\ncp -r /c/git_repository/threed-temp/src /c/git_repository/threeD/\ncp -r /c/git_repository/threed-temp/public /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/package.json /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/package-lock.json /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/tsconfig.json /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/next.config.ts /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/eslint.config.mjs /c/git_repository/threeD/\ncp /c/git_repository/threed-temp/next-env.d.ts /c/git_repository/threeD/\n# Merge .gitignore - append Next.js specific entries\ncat /c/git_repository/threed-temp/.gitignore >> /c/git_repository/threeD/.gitignore\necho \"Files copied successfully\")",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(git checkout:*)",
+      "mcp__atlassian__addCommentToJiraIssue",
+      "Bash(git stash:*)",
+      "mcp__atlassian__transitionJiraIssue",
+      "mcp__atlassian__searchJiraIssuesUsingJql",
+      "mcp__atlassian__editJiraIssue",
+      "Bash(node -e \"const fs=require\\('fs'\\); const d=JSON.parse\\(fs.readFileSync\\('C:/Users/남현식/.claude/projects/C--git-repository-threeD/e1856a03-858b-42fb-9485-02b9f4bdc086/tool-results/mcp-atlassian-searchJiraIssuesUsingJql-1773118651328.txt','utf8'\\)\\); d.issues.nodes.forEach\\(n=>console.log\\(n.key+' | '+n.fields.status.name+' | '+n.fields.summary\\)\\);\")",
+      "Bash(for branch:*)",
+      "Bash(cat \"C:\\\\Users\\\\남현식\\\\.claude\\\\projects\\\\C--git-repository-threeD\\\\e1856a03-858b-42fb-9485-02b9f4bdc086\\\\tool-results\\\\mcp-atlassian-searchJiraIssuesUsingJql-1773118901544.txt\" | python3 -c \"\nimport json,sys\ndata=json.load\\(sys.stdin\\)\nfor n in data['issues']['nodes']:\n    key=n['key']\n    summary=n['fields']['summary']\n    status=n['fields']['status']['name']\n    labels=','.join\\(n['fields'].get\\('labels',[]\\)\\)\n    print\\(f'{key}: [{status}] {summary} \\({labels}\\)'\\)\n\")",
+      "Bash(git commit:*)",
+      "Bash(git branch:*)",
+      "Bash(git worktree:*)"
     ]
   }
 }

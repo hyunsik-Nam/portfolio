@@ -19,29 +19,32 @@ const VIEW_MODE_PRESETS: Record<ViewMode, CameraPreset> = {
     lookAt: [0, 1, 0],
   },
   monitor: {
-    position: [0, 1.2, 4],
-    lookAt: [0, 0.8, 0],
+    position: [0, 1.3, -0.8],
+    lookAt: [0, 1.28, -2.5],
   },
 };
 
 /** 모니터 뷰 내 화면별 세부 카메라 프리셋 */
 const SCREEN_PRESETS: Record<ScreenType, CameraPreset> = {
-  home: VIEW_MODE_PRESETS.room,
+  home: {
+    position: [0, 1.3, -0.8],
+    lookAt: [0, 1.28, -2.5],
+  },
   projectList: {
-    position: [0, 1.2, 4],
-    lookAt: [0, 0.8, 0],
+    position: [0, 1.3, -0.8],
+    lookAt: [0, 1.28, -2.5],
   },
   projectDetail: {
-    position: [0, 1, 3],
-    lookAt: [0, 0.8, 0],
+    position: [0, 1.3, -1.0],
+    lookAt: [0, 1.28, -2.5],
   },
   liveDemo: {
-    position: [0, 1, 2.5],
-    lookAt: [0, 0.8, 0],
+    position: [0, 1.3, -1.2],
+    lookAt: [0, 1.28, -2.5],
   },
   about: {
-    position: [1.5, 1.5, 5],
-    lookAt: [0, 0.8, 0],
+    position: [0.5, 1.4, -0.6],
+    lookAt: [0, 1.28, -2.5],
   },
 };
 
@@ -112,7 +115,7 @@ export function useCameraControl() {
   useEffect(() => {
     const preset = viewMode === "room"
       ? VIEW_MODE_PRESETS.room
-      : SCREEN_PRESETS[currentScreen];
+      : (SCREEN_PRESETS[currentScreen] ?? VIEW_MODE_PRESETS.monitor);
 
     if (isFirstRender.current) {
       camera.position.set(...preset.position);

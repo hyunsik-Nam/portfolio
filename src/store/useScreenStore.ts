@@ -1,8 +1,12 @@
 import { create } from "zustand";
 
 export type ScreenType = "home" | "projectList" | "projectDetail" | "liveDemo" | "about";
+export type ViewMode = "room" | "monitor";
 
 type TransitionDirection = "forward" | "back";
+
+/** 모니터 화면 전환에 해당하는 스크린 목록 */
+const MONITOR_SCREENS: ScreenType[] = ["projectList", "projectDetail", "liveDemo", "about"];
 
 interface ScreenStore {
   currentScreen: ScreenType;
@@ -11,9 +15,12 @@ interface ScreenStore {
   screenHistory: ScreenType[];
   isTransitioning: boolean;
   transitionDirection: TransitionDirection;
+  viewMode: ViewMode;
   navigateTo: (screen: ScreenType, projectId?: string) => void;
   goBack: () => void;
   setTransitioning: (value: boolean) => void;
+  setViewMode: (mode: ViewMode) => void;
+  toggleViewMode: () => void;
 }
 
 export const useScreenStore = create<ScreenStore>((set) => ({
@@ -23,6 +30,7 @@ export const useScreenStore = create<ScreenStore>((set) => ({
   screenHistory: [],
   isTransitioning: false,
   transitionDirection: "forward",
+  viewMode: "room",
   navigateTo: (screen, projectId) =>
     set((state) => ({
       previousScreen: state.currentScreen,
@@ -31,6 +39,7 @@ export const useScreenStore = create<ScreenStore>((set) => ({
       screenHistory: [...state.screenHistory, state.currentScreen],
       isTransitioning: true,
       transitionDirection: "forward",
+      viewMode: MONITOR_SCREENS.includes(screen) ? "monitor" : "room",
     })),
   goBack: () =>
     set((state) => {
@@ -42,7 +51,13 @@ export const useScreenStore = create<ScreenStore>((set) => ({
         screenHistory: history,
         isTransitioning: true,
         transitionDirection: "back",
+        viewMode: previousScreen === "home" ? "room" : "monitor",
       };
     }),
   setTransitioning: (value) => set({ isTransitioning: value }),
+  setViewMode: (mode) => set({ viewMode: mode }),
+  toggleViewMode: () =>
+    set((state) => ({
+      viewMode: state.viewMode === "room" ? "monitor" : "room",
+    })),
 }));

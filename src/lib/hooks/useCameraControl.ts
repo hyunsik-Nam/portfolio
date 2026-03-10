@@ -5,18 +5,28 @@ import { useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 import gsap from "gsap";
 import { useScreenStore } from "@/store/useScreenStore";
-import type { ScreenType } from "@/store/useScreenStore";
+import type { ScreenType, ViewMode } from "@/store/useScreenStore";
 
 interface CameraPreset {
   position: [number, number, number];
   lookAt: [number, number, number];
 }
 
-const CAMERA_PRESETS: Record<ScreenType, CameraPreset> = {
-  home: {
-    position: [0, 2, 8],
+/** viewMode별 기본 카메라 프리셋 */
+const VIEW_MODE_PRESETS: Record<ViewMode, CameraPreset> = {
+  room: {
+    position: [8, 6, 8],
+    lookAt: [0, 1, 0],
+  },
+  monitor: {
+    position: [0, 1.2, 4],
     lookAt: [0, 0.8, 0],
   },
+};
+
+/** 모니터 뷰 내 화면별 세부 카메라 프리셋 */
+const SCREEN_PRESETS: Record<ScreenType, CameraPreset> = {
+  home: VIEW_MODE_PRESETS.room,
   projectList: {
     position: [0, 1.2, 4],
     lookAt: [0, 0.8, 0],
@@ -38,16 +48,17 @@ const CAMERA_PRESETS: Record<ScreenType, CameraPreset> = {
 const TRANSITION_DURATION = 1.2;
 
 /**
- * 화면 전환에 따라 카메라 위치를 GSAP Timeline으로 부드럽게 이동시키는 훅
- * lookAt도 Vector3 보간으로 부드럽게 전환한다
+ * viewMode + currentScreen에 따라 카메라를 GSAP Timeline으로 이동시키는 훅
+ * room 모드: 아이소메트릭 전체 뷰, monitor 모드: 화면별 줌인 뷰
  */
 export function useCameraControl() {
   const { camera } = useThree();
   const currentScreen = useScreenStore((s) => s.currentScreen);
+  const viewMode = useScreenStore((s) => s.viewMode);
   const setTransitioning = useScreenStore((s) => s.setTransitioning);
   const isFirstRender = useRef(true);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const lookAtTarget = useRef(new Vector3(0, 0.8, 0));
+  const lookAtTarget = useRef(new Vector3(0, 1, 0));
 
   const animateCamera = useCallback(
     (preset: CameraPreset) => {
@@ -99,7 +110,9 @@ export function useCameraControl() {
   );
 
   useEffect(() => {
-    const preset = CAMERA_PRESETS[currentScreen];
+    const preset = viewMode === "room"
+      ? VIEW_MODE_PRESETS.room
+      : SCREEN_PRESETS[currentScreen];
 
     if (isFirstRender.current) {
       camera.position.set(...preset.position);
@@ -117,7 +130,7 @@ export function useCameraControl() {
         timelineRef.current = null;
       }
     };
-  }, [currentScreen, camera, animateCamera]);
+  }, [currentScreen, viewMode, camera, animateCamera]);
 }
 
-export { CAMERA_PRESETS };
+export { VIEW_MODE_PRESETS, SCREEN_PRESETS };

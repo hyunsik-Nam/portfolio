@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import * as THREE from "three";
 import { Html } from "@react-three/drei";
 import ScreenManager from "@/components/screens/ScreenManager";
@@ -11,12 +11,24 @@ const BEZEL_DEPTH = 0.15;
 const SCREEN_WIDTH = 3.8;
 const SCREEN_HEIGHT = 2.2;
 
-/** 3D 모니터 모델 — 베젤, 화면 영역, 스탠드, Html 화면 렌더링으로 구성 */
+/**
+ * 3D 모니터 모델 — 책상 위 배치 기준으로 리팩터링
+ * 호버 시 네온 글로우 강도 변화 효과 포함
+ */
 export default function Monitor() {
   const groupRef = useRef<THREE.Group>(null);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const glowOpacity = isHovered ? 0.35 : 0.15;
+  const glowColor = isHovered ? "#818cf8" : "#6366f1";
 
   return (
-    <group ref={groupRef} position={[0, 0.8, 0]}>
+    <group
+      ref={groupRef}
+      position={[0, 0.8, 0]}
+      onPointerEnter={() => setIsHovered(true)}
+      onPointerLeave={() => setIsHovered(false)}
+    >
       {/* 베젤 */}
       <mesh castShadow>
         <boxGeometry args={[BEZEL_WIDTH, BEZEL_HEIGHT, BEZEL_DEPTH]} />
@@ -47,13 +59,13 @@ export default function Monitor() {
         <ScreenManager />
       </Html>
 
-      {/* 화면 가장자리 네온 글로우 */}
+      {/* 화면 가장자리 네온 글로우 — 호버 시 강도 증가 */}
       <mesh position={[0, 0, BEZEL_DEPTH / 2 + 0.002]}>
         <planeGeometry args={[SCREEN_WIDTH + 0.05, SCREEN_HEIGHT + 0.05]} />
         <meshBasicMaterial
-          color="#6366f1"
+          color={glowColor}
           transparent
-          opacity={0.15}
+          opacity={glowOpacity}
           side={THREE.DoubleSide}
         />
       </mesh>

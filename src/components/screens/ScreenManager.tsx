@@ -18,6 +18,10 @@ import AboutScreen from "@/components/screens/AboutScreen";
 
 import styles from "./ScreenManager.module.css";
 
+interface ScreenManagerProps {
+  overlayMode?: boolean;
+}
+
 const TRANSITION_VARIANTS = {
   forward: {
     initial: { x: "100%", opacity: 0 },
@@ -47,7 +51,7 @@ function renderScreen(screen: ScreenType) {
   }
 }
 
-export default function ScreenManager() {
+export default function ScreenManager({ overlayMode = false }: ScreenManagerProps) {
   const currentScreen = useScreenStore((s) => s.currentScreen);
   const transitionDirection = useScreenStore((s) => s.transitionDirection);
   const setTransitioning = useScreenStore((s) => s.setTransitioning);
@@ -59,7 +63,7 @@ export default function ScreenManager() {
   }, [setTransitioning]);
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${overlayMode ? styles.overlayMode : ""}`}>
       <AnimatePresence mode="wait">
         <motion.div
           key={currentScreen}

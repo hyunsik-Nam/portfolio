@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-type ScreenType = "home" | "projectList" | "projectDetail" | "liveDemo" | "about";
+export type ScreenType = "home" | "projectList" | "projectDetail" | "liveDemo" | "about";
 
 interface ScreenStore {
   currentScreen: ScreenType;

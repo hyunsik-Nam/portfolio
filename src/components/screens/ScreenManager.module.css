@@ -42,3 +42,13 @@
   font-size: 14px;
   color: var(--text-sub);
 }
+
+/* 오버레이 내부 렌더링 대응 — 전체 화면 모드에서의 스타일 조정 */
+.overlayMode {
+  background: var(--color-surface, #1a1a2e);
+  border-radius: 12px;
+}
+
+.overlayMode .screenWrapper {
+  padding: 1.5rem;
+}

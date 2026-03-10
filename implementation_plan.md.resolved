@@ -1,0 +1,172 @@
+# 🖥️ Three.js 3D Portfolio Site — 기획안 (v2)
+
+## 컨셉
+
+> **"하나의 3D 모니터 안에서 모든 것이 펼쳐지는 포트폴리오"**
+
+3D 공간에 **단 하나의 대형 모니터**가 놓여 있고, 그 화면 안에서
+포트폴리오 목록 → 프로젝트 상세 → 라이브 데모 → 자기소개까지 **모든 컨텐츠가 전환**되는 올인원 인터랙티브 사이트.
+
+---
+
+## 기술 스택
+
+| 영역 | 기술 |
+|------|------|
+| **Framework** | Next.js 15 (App Router) |
+| **3D** | Three.js + React Three Fiber + Drei |
+| **DB / ORM** | Prisma (SQLite) |
+| **Styling** | CSS Modules |
+| **Animation** | GSAP + Framer Motion |
+| **State** | Zustand |
+
+---
+
+## 3D 씬 구성
+
+### 메인 레이아웃
+
+```
+┌──────────────────────────────────────────────┐
+│              3D Space (Dark Room)             │
+│                   Particles ✦ ✧              │
+│                                              │
+│         ┌─────────────────────────┐          │
+│         │░░░░░░░░░░░░░░░░░░░░░░░░│          │
+│         │░┌─────────────────────┐░│          │
+│         │░│                     │░│          │
+│         │░│   [Screen Content]  │░│  ← 단 1개의 모니터
+│         │░│    전환되는 화면     │░│    모든 컨텐츠가 여기서 표시
+│         │░│                     │░│
+│         │░└─────────────────────┘░│          │
+│         └───────────┬─────────────┘          │
+│                     │Stand│                  │
+│                     └─────┘                  │
+│                                              │
+│       Ambient Light + Spot Light             │
+└──────────────────────────────────────────────┘
+```
+
+### 모니터 화면 내 컨텐츠 전환
+
+```mermaid
+stateDiagram-v2
+    [*] --> Home: 사이트 진입
+    Home --> ProjectList: "Projects" 선택
+    Home --> About: "About Me" 선택
+    ProjectList --> ProjectDetail: 프로젝트 클릭
+    ProjectDetail --> LiveDemo: "Live Demo" 버튼
+    ProjectDetail --> ProjectList: 뒤로가기
+    LiveDemo --> ProjectDetail: 닫기
+    ProjectList --> Home: 뒤로가기
+    About --> Home: 뒤로가기
+```
+
+### 화면별 구성
+
+| 화면 | 모니터 내 컨텐츠 | 3D 연출 |
+|------|------------------|---------|
+| **Home** | 네비게이션 메뉴 (Projects / About / Contact) | 카메라 와이드 뷰, 모니터 대기 애니메이션 |
+| **Project List** | 프로젝트 카드 그리드 (썸네일 + 제목) | 카메라 살짝 줌인 |
+| **Project Detail** | 설명, 기술 스택, 스크린샷, Live Demo 버튼 | 카메라 모니터 정면 줌인 |
+| **Live Demo** | iframe으로 외부 URL 로드 | 카메라 최대 줌인 (몰입) |
+| **About** | 자기소개, 스킬, 경력 | 카메라 약간 기울어진 앵글 |
+
+---
+
+## DB 스키마 (Prisma)
+
+```prisma
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  thumbnail   String              // 썸네일 이미지 URL
+  liveUrl     String?             // 라이브 데모 URL (iframe)
+  githubUrl   String?
+  techStack   String              // 쉼표 구분
+  category    String   @default("web")
+  featured    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  images      ProjectImage[]
+}
+
+model ProjectImage {
+  id        String  @id @default(cuid())
+  url       String
+  caption   String?
+  sortOrder Int     @default(0)
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+```
+
+---
+
+## API Routes
+
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| `GET` | `/api/projects` | 프로젝트 목록 |
+| `GET` | `/api/projects/[id]` | 프로젝트 상세 |
+| `POST` | `/api/projects` | 프로젝트 생성 |
+| `PATCH` | `/api/projects/[id]` | 프로젝트 수정 |
+| `DELETE` | `/api/projects/[id]` | 프로젝트 삭제 |
+
+> [!NOTE]
+> Admin 인증 없이 모든 사용자가 접근 가능하게 구성합니다.
+
+---
+
+## 디자인 시스템
+
+### 컬러 & 타이포
+
+```css
+/* Colors */
+--bg-deep:    #0a0a0f;     /* 심해 블랙 */
+--bg-sub:     #12121a;     /* 다크 네이비 */
+--accent:     #6366f1;     /* 인디고 */
+--accent-alt: #8b5cf6;     /* 퍼플 */
+--text:       #e2e8f0;     /* 소프트 화이트 */
+--text-sub:   #94a3b8;     /* 쿨 그레이 */
+--glow:       #818cf8;     /* 네온 글로우 */
+
+/* Fonts */
+--font-display: 'Space Grotesk';
+--font-body:    'Pretendard';
+--font-mono:    'JetBrains Mono';
+```
+
+### 비주얼 키워드
+다크 모드 · 네온 글로우 · 글라스모피즘 · 파티클 배경 · 부드러운 카메라 전환
+
+---
+
+## 구현 단계
+
+### Phase 1 — 초기 세팅
+Next.js 15 생성 · Prisma + SQLite · R3F/Drei/GSAP/Zustand 설치 · CSS 변수 정의
+
+### Phase 2 — DB & API
+스키마 마이그레이션 · CRUD API · 시드 데이터 (3~5개 샘플)
+
+### Phase 3 — 3D 씬 핵심
+방/공간 구성 (조명, 파티클) · 모니터 3D 모델 · `<Html>` 컴포넌트로 화면 렌더 · 카메라 컨트롤
+
+### Phase 4 — 화면 전환 & 인터랙션
+Home ↔ ProjectList ↔ Detail ↔ LiveDemo ↔ About 전환 · iframe 연동 · 카메라 줌 애니메이션
+
+### Phase 5 — 폴리싱
+Admin 관리 UI · 모바일 간소화 3D · 로딩 화면 · SEO 메타태그
+
+---
+
+## 검증 계획
+
+- `npm run build` 성공 확인
+- `npx prisma db push` 정합성 확인
+- 브라우저에서 3D 렌더링 · 화면 전환 · iframe 로딩 테스트
+- 모바일 뷰포트 간소화 확인
